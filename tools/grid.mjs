@@ -1,0 +1,3 @@
+// node tools/grid.mjs <out.jpg> <columns> <tileWidth> a.png b.png …
+import sharp from 'sharp'; const [, , out, c, w, ...f] = process.argv, W = +w, im = await Promise.all(f.map((x) => sharp(x).resize(W).toBuffer({ resolveWithObject: true }))), H = Math.max(...im.map((i) => i.info.height));
+await sharp({ create: { width: W * +c, height: H * Math.ceil(im.length / +c), channels: 3, background: '#000' } }).composite(im.map((i, k) => ({ input: i.data, left: (k % +c) * W, top: (k / +c | 0) * H }))).jpeg({ quality: 86 }).toFile(out);

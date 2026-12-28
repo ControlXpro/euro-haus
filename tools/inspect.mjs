@@ -1,0 +1,9 @@
+// structure of each downloaded car: node tools/inspect.mjs <dir> [make,…]
+import { NodeIO, getBounds } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { MeshoptDecoder } from 'meshoptimizer'; import fs from 'fs'; await MeshoptDecoder.ready;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }); const dir = process.argv[2], only = process.argv[3]?.split(',');
+for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.glb') && (!only || only.includes(f.slice(0, -4))))) {
+  const d = await io.read(`${dir}/${f}`), r = d.getRoot(), sc = r.getDefaultScene() || r.listScenes()[0], b = getBounds(sc); const mats = new Map(); let tris = 0, prims = 0;
+  sc.traverse((n) => { const m = n.getMesh(); if (!m) return; for (const p of m.listPrimitives()) { const t = (p.getIndices()?.getCount() || p.getAttribute('POSITION').getCount()) / 3; tris += t; prims++; const k = p.getMaterial(); const e = mats.get(k) || { n: 0, t: 0, nodes: new Set() }; e.n++; e.t += t; e.nodes.add(n.getName()); mats.set(k, e); } });
+  console.log(`\n### ${f} size ${b.max.map((v, i) => (v - b.min[i]).toFixed(2)).join(' x ')} min ${b.min.map((v) => v.toFixed(2)).join(' ')} | tris ${tris / 1e3 | 0}k prims ${prims} | tex ${r.listTextures().map((t) => (t.getSize() || []).join('x')).join(',').slice(0, 120)} | ext ${r.listExtensionsUsed().map((e) => e.extensionName).join(',')}`);
+  for (const [m, e] of [...mats].sort((a, b) => b[1].t - a[1].t)) console.log(`  ${(m?.getName() || '-').slice(0, 30)} | ${m?.getBaseColorFactor().map((v) => v.toFixed(2)).join(',')} m${m?.getMetallicFactor().toFixed(1)} r${m?.getRoughnessFactor().toFixed(1)} ${m?.getAlphaMode()}${m?.getBaseColorTexture() ? ' T' : ''} | ${e.t | 0} tris, ${e.n} parts`);
+}

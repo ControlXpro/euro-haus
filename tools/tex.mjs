@@ -1,0 +1,4 @@
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';import fs from 'fs';
+const d=await new NodeIO().registerExtensions(ALL_EXTENSIONS).read('assets-src/CarConcept.glb');const out=process.argv[2];fs.mkdirSync(out,{recursive:true});
+d.getRoot().listTextures().forEach((t,i)=>{fs.writeFileSync(`${out}/t${i}.png`,t.getImage());});
+for(const m of d.getRoot().listMaterials())console.log(m.getName()||'(none)',m.getAlphaMode(),'base',m.getBaseColorFactor().map(x=>+x.toFixed(2)).join(','),'mr',m.getMetallicFactor(),+m.getRoughnessFactor().toFixed(2),'em',m.getEmissiveFactor().join(','),'|',m.listExtensions().map(e=>e.extensionName.replace('KHR_materials_','')).join(','),'| tex',['BaseColorTexture','NormalTexture','EmissiveTexture','OcclusionTexture','MetallicRoughnessTexture'].map(k=>{const t=m['get'+k]();return t?k.slice(0,4)+d.getRoot().listTextures().indexOf(t):''}).filter(Boolean).join(' '));

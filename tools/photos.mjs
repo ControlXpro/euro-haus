@@ -1,0 +1,3 @@
+import sharp from 'sharp';const S=process.argv[2];
+const P={haus:'ref/DSC00420.jpg',ferrari488:'photos/f488a.jpg',ferrari488b:'photos/f488c.jpg',mclaren570s:'photos/mc570a.jpg',macan:'photos/macan.jpg',evoque:'ref/RE_Hamann_widebody01.jpg',x6:'photos/x6.jpg',g32:'photos/g32.jpg',mini:'photos/mini.jpg',cayman:'photos/cay718a.jpg',cayenne:'photos/cayenne.jpg',carbon:'photos/aventador_dmc.jpg',brembo:'photos/brembo.jpg',m4:'photos/m4b.jpg'};
+await Promise.all(Object.entries(P).map(async([k,f])=>{const i=await sharp(S+'/'+f).rotate().resize({width:1280,height:853,fit:'cover',withoutEnlargement:false,kernel:'lanczos3'}).webp({quality:78}).toFile(`public/img/${k}.webp`);console.log(k,i.width,i.height,(i.size/1024|0)+'k')}));

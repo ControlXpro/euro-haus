@@ -1,0 +1,4 @@
+// prints the wheel group's meshes, sizes and materials from the car model
+import { NodeIO, getBounds } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { MeshoptDecoder } from 'meshoptimizer'; await MeshoptDecoder.ready;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }); const d = await io.read(process.argv[2]);
+for (const n of d.getRoot().listNodes()) { if (!/Wheel|Tyre|Rim|Disc|Pad/i.test(n.getName())) continue; const b = getBounds(n), m = n.getMesh(); console.log(n.getName(), '<', n.getParentNode()?.getName(), '| min', b.min.map((v) => v.toFixed(3)).join(' '), '| max', b.max.map((v) => v.toFixed(3)).join(' '), m ? m.listPrimitives().map((p) => p.getMaterial()?.getName() + ':' + (p.getIndices()?.getCount() / 3 | 0)).join(',') : ''); }

@@ -1,0 +1,5 @@
+// catches the page mid-scroll: PORT=4173 node tools/midscroll.mjs <outDir> <WxH>
+import { chromium } from 'playwright-core';import fs from 'fs';const [,,out,size]=process.argv;const [w,h]=size.split('x').map(Number);const m=w<700;fs.mkdirSync(out,{recursive:true});
+const b=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']});const c=await b.newContext({viewport:{width:w,height:h},hasTouch:m,isMobile:m});const p=await c.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));
+await p.goto(`http://localhost:${process.env.PORT||5188}/?t=1.25`);await p.waitForFunction(()=>window.__haus,null,{timeout:14000});await p.waitForTimeout(900);
+await p.evaluate(()=>{const s=scrollY,t0=performance.now();(function k(n){scrollTo(0,s+(n-t0)*1.1);if(n-t0<2500)requestAnimationFrame(k)})(t0)});await p.waitForTimeout(420);await p.screenshot({path:`${out}/mid_${w}.png`});console.log(w,'T',await p.evaluate(()=>__haus.T.toFixed(2)));await b.close();

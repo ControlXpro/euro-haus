@@ -1,0 +1,8 @@
+node_modules/
+dist/
+share/
+pages/
+*.zip
+.claude/
+# large originals that the build does not need (3D downloads, raw recording)
+assets-src/

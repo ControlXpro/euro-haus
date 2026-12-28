@@ -1,0 +1,6 @@
+// EURO HAUS sidewall lettering, set clockwise on the tyre's planar UV disc
+import sharp from 'sharp';import fs from 'fs';const L=JSON.parse(fs.readFileSync('src/logo.json')).wide;const N=1024,R=478,s=.345;
+const arc=(mid)=>L.map(({d})=>{const n=d.match(/-?\d+(\.\d+)?/g).map(Number);let a=1e9,b=-1e9;for(let i=0;i<n.length;i+=2){a=Math.min(a,n[i]);b=Math.max(b,n[i])}const cx=(a+b)/2;const th=mid+(cx-505)*s/R;return `<path fill-rule="evenodd" fill="#efe9d8" transform="translate(${512+Math.sin(th)*R} ${512-Math.cos(th)*R}) rotate(${th*180/Math.PI}) scale(${s}) translate(${-cx} -246)" d="${d}"/>`}).join('');
+await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${N}" height="${N}"><rect width="100%" height="100%" fill="#1d1d1f"/>${arc(-Math.PI/2)}${arc(Math.PI/2)}</svg>`)).png().toFile('assets-src/tyre_c.png');
+const P=(t,r)=>`${512+Math.sin(t)*r} ${512-Math.cos(t)*r}`;const seg=(m,h)=>`<path d="M${P(m-h,478)}A478 478 0 0 1 ${P(m+h,478)}" fill="none" stroke="rgb(128,128,255)" stroke-width="54"/>`;
+await sharp(process.argv[2]).composite([{input:Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${N}" height="${N}">${seg(-Math.PI/2,.36)}${seg(Math.PI/2,.36)}</svg>`)}]).png().toFile('assets-src/tyre_n.png');
